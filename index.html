@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kotsukotsu コツコツ</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd23f">
+<meta name="description" content="Tirelire partagée : crédits, dépenses, motifs et conversion en euros.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Kotsukotsu <span>コツコツ</span></h1>
+  <div><button class="sync" id="sync" type="button">Se connecter</button>
+  <button class="sync ic" id="gear" type="button" aria-label="Réglages des tâches" hidden><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+</header>
+
+<section id="welcome" class="welcome" hidden>
+  <svg class="jar" viewBox="0 0 300 300" aria-hidden="true"></svg>
+  <h2>La tirelire de la famille</h2>
+  <p>Connecte-toi avec ton compte Google pour ouvrir les budgets rangés dans le Drive.</p>
+  <button class="btn" id="connect" type="button">Se connecter avec Google</button>
+  <p class="err" id="welErr" role="alert"></p>
+</section>
+
+<main id="app" hidden>
+  <div class="kids" id="kids" role="group" aria-label="Choisir la tirelire"></div>
+  <section class="hero">
+    <div class="sum">
+      <p id="who"></p>
+      <p class="bal" id="bal"></p>
+      <p id="other"></p>
+    </div>
+    <svg class="jar" id="jar" viewBox="0 0 300 300" role="img"></svg>
+  </section>
+  <div class="acts" id="acts">
+    <button class="btn" data-new="credit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Créditer</button>
+    <button class="btn alt" data-new="debit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>Débiter</button>
+  </div>
+  <div class="hist">
+  <section id="tasks"><div class="hh"><h2>Cette semaine</h2><button class="link" id="tset" type="button">Régler</button></div><div id="tlist"></div></section>
+  <section>
+    <div class="hh"><h2>Mouvements</h2>
+      <select id="filter" aria-label="Filtrer les mouvements"><option value="">Tout</option><option value="credit">Crédits</option><option value="debit">Dépenses</option></select>
+    </div>
+    <div id="list"></div>
+  </section></div>
+</main>
+
+<dialog id="sheet" aria-labelledby="shT">
+  <form id="form" novalidate>
+    <div class="sh"><h2 id="shT"></h2><button class="x" id="close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="amt">
+      <label for="amount">Montant</label><label for="cur">Monnaie</label>
+      <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0">
+      <select id="cur"></select>
+    </div>
+    <p class="conv" id="conv" aria-live="polite"></p>
+    <div id="realBox"><label for="real">Montant réel débité sur la carte, en euros (facultatif)</label>
+      <input id="real" inputmode="decimal" autocomplete="off" placeholder="À recopier du relevé, frais compris"></div>
+    <fieldset><legend id="catL"></legend><div class="chips" id="cats"></div></fieldset>
+    <label for="why">Motif</label>
+    <input id="why" autocomplete="off" maxlength="120">
+    <div class="chips small" id="again"></div>
+    <label for="date">Date</label>
+    <input id="date" type="date">
+    <p class="after" id="after"></p>
+    <p class="err" id="err" role="alert"></p>
+    <div class="foot"><button class="btn" id="save" type="submit">Enregistrer</button><button class="del" id="del" type="button">Supprimer</button></div>
+  </form>
+</dialog>
+<dialog id="set" aria-labelledby="setT">
+  <div class="pad">
+    <div class="sh"><h2 id="setT">Tâches de la semaine</h2><button class="x" id="sclose" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="kids" id="skids" role="group" aria-label="Choisir l’enfant"></div>
+    <div id="sl"></div>
+    <form id="tform" novalidate>
+      <h3 id="stt"></h3>
+      <label for="tmotif">Tâche</label><input id="tmotif" autocomplete="off" maxlength="80" placeholder="Ex. Vider le lave-vaisselle">
+      <div class="amt"><label for="tamount">Rapporte (en euros, par fois)</label><label for="tfois">Par semaine</label>
+      <input id="tamount" inputmode="decimal" autocomplete="off" placeholder="0"><select id="tfois"></select></div>
+      <p class="err" id="terr" role="alert"></p>
+      <div class="foot"><button class="btn" id="tsave" type="submit"></button><button class="del" id="tdel" type="button">Supprimer</button></div>
+    </form>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span></span><button type="button">Annuler</button></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
